@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Activity Explorer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #fff;
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: #0078ff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background: #005fcc;
+        }
+
+        select {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        .loading, .error {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .loading { color: #0078ff; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+    <h1>Random Activity Explorer</h1>
+
+    <!-- Filter -->
+    <select id="typeSelect">
+        <option value="">Any Type</option>
+        <option value="education">Education</option>
+        <option value="recreational">Recreational</option>
+        <option value="social">Social</option>
+        <option value="diy">DIY</option>
+        <option value="charity">Charity</option>
+        <option value="cooking">Cooking</option>
+        <option value="relaxation">Relaxation</option>
+        <option value="music">Music</option>
+        <option value="busywork">Busywork</option>
+    </select>
+
+    <!-- Activity Card -->
+    <div class="card" id="activityCard">
+        <h2 id="activity">Loading...</h2>
+        <p id="type"></p>
+        <p id="participants"></p>
+    </div>
+
+    <button class="btn" id="newActivityBtn">Get Another Activity</button>
+
+    <p class="loading" id="loading" style="display:none;">Loading...</p>
+    <p class="error" id="error" style="display:none;">Oops! Something went wrong.</p>
+
+    <script>
+        const activityEl = document.getElementById("activity");
+        const typeEl = document.getElementById("type");
+        const participantsEl = document.getElementById("participants");
+        const loadingEl = document.getElementById("loading");
+        const errorEl = document.getElementById("error");
+        const typeSelect = document.getElementById("typeSelect");
+
+        async function fetchActivity() {
+            const type = typeSelect.value;
+            let url = "https://www.boredapi.com/api/activity";
+
+            if (type) {
+                url += ?type=${type};
+            }
+
+            loadingEl.style.display = "block";
+            errorEl.style.display = "none";
+
+            try {
+                const response = await fetch(url, { timeout: 5000 });
+                if (!response.ok) throw new Error("Network error");
+
+                const data = await response.json();
+
+                loadingEl.style.display = "none";
+
+                activityEl.textContent = data.activity;
+                typeEl.textContent = Type: ${data.type};
+                participantsEl.textContent = Participants: ${data.participants};
+            } catch (error) {
+                loadingEl.style.display = "none";
+                errorEl.style.display = "block";
+            }
+        }
+
+        document.getElementById("newActivityBtn").addEventListener("click", fetchActivity);
+
+        // Fetch random activity on page load
+        fetchActivity();
+    </script>
+
+</body>
+</html>
